@@ -1,6 +1,7 @@
 from gymnasium.envs.registration import register
 from pathlib import Path
 import json
+import mimicgen
 
 META_FOLDER = Path(__file__).resolve().parent / "meta"
 

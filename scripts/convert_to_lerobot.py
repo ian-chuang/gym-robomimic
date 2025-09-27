@@ -1,70 +1,81 @@
-def main():
-    import gym_robomimic
-    import gymnasium as gym
-    import h5py
-    from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
-    import os
-    import numpy as np
+import gym_robomimic
+import gymnasium as gym
+from lerobot.datasets.lerobot_dataset import LeRobotDataset
+import numpy as np
+import h5py
+import os
 
-    env = "gym_robomimic/square-v0"
-    hdf5_path = "/home/ianchuang/projects/wmil/gym-robomimic/datasets/square/ph/low_dim_v15.hdf5"
-    repo_id = "iantc104/robomimic_sim_square"
-    description = "pick up the red cube"
-    fps = 20
-    
-    # export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/ian/miniconda3/lib/
+def main(args):
+    env = args.env
+    hdf5_path = args.hdf5_path
+    repo_id = args.repo_id
+    task = args.task
+    fps = args.fps
 
-    # open file
+    # check if dataset directory exists and ask to delete or resume
+    resume = False
+    dataset_path = f'outputs/lerobot/{repo_id}'
+    if os.path.exists(dataset_path):
+        c = input("dataset directory already exists. You can either resume (r) or delete it (d) or cancel (any other key): ")
+        if c == "d":
+            os.system(f"rm -rf {dataset_path}")
+        elif c == "r":
+            resume = True
+        else:
+            print("If you want to resume, run the script with the --resume flag instead.")
+            return
+
+    # open mimicgen hdf5 file
     f = h5py.File(hdf5_path, "r")
     demos = list(f["data"].keys())
     num_episodes = len(demos)
-    print("hdf5 file {} has {} demonstrations".format(hdf5_path, num_episodes))
 
-    env = gym.make(env, shift_wrist_camera=True)
-    observation, info = env.reset()
-    
+    # make mimicgen env
+    env = gym.make(env)
+    obs, info = env.reset()
     image_features = {}
     for key, dim in zip(env.unwrapped.image_keys, env.unwrapped.image_dims):
         image_features[f"observation.images.{key}"] = {'dtype': 'video', 'shape': dim, 'names': ['height', 'width', 'channel']}
     
-    dataset = LeRobotDataset.create(
-        repo_id,
-        fps,
-        root=f'outputs/{repo_id}',
-        features = {
-            "action": {"dtype": "float32", "shape": (env.unwrapped.action_dim,), 'names': None},
-            "action.delta": {"dtype": "float32", "shape": (env.unwrapped.action_dim,), 'names': None},
-            "action.absolute": {"dtype": "float32", "shape": (env.unwrapped.action_dim,), 'names': None},
-            "observation.state": {"dtype": "float32", "shape": (env.unwrapped.state_dim,), 'names': None},
-            "observation.environment_state": {"dtype": "float32", "shape": (env.unwrapped.environment_state_dim,), 'names': None},
-            **image_features,
-        },
-        image_writer_threads=4 * 2
-    )
+    if not resume:
+        dataset = LeRobotDataset.create(
+            repo_id,
+            fps,
+            root=dataset_path,
+            features = {
+                "action": {"dtype": "float32", "shape": (env.unwrapped.action_dim,), 'names': None},
+                "observation.state": {"dtype": "float32", "shape": (env.unwrapped.state_dim,), 'names': None},
+                "observation.environment_state": {"dtype": "float32", "shape": (env.unwrapped.environment_state_dim,), 'names': None},
+                **image_features,
+            },
+            image_writer_threads=4 * 2
+        )
+    else:
+        dataset = LeRobotDataset(
+            repo_id,
+            root=dataset_path,
+        )
+        dataset.start_image_writer(num_threads=4 * 2)
 
-    for i in range(num_episodes):
-
+    while dataset.num_episodes < 2:
+        i = dataset.num_episodes
         print(f"Processing episode {i}")
-
         demo_key = demos[i]
         init_state = f["data/{}/states".format(demo_key)][0]
         model_xml = f["data/{}".format(demo_key)].attrs["model_file"]
         initial_state_dict = dict(states=init_state, model=model_xml)
         env.reset_to(initial_state_dict)
         actions = f["data/{}/actions".format(demo_key)][:]            
-
         success = False
         for action in actions:
             obs, reward, is_success, _, info = env.step(action)
             frame = {
                 "action": action.astype(np.float32),
-                "action.absolute": info['absolute_action'].astype(np.float32),
-                "action.delta": action.astype(np.float32),
                 "observation.state": obs['agent_pos'].astype(np.float32),
                 "observation.environment_state": obs['environment_state'].astype(np.float32),
                 **{f"observation.images.{k}": v for k,v in obs['pixels'].items()},
             }
-            dataset.add_frame(frame, task=description)
+            dataset.add_frame(frame, task=task)
             success = success or is_success
 
         if not success:
@@ -73,13 +84,21 @@ def main():
             continue
 
         dataset.save_episode()
-        print(f"Episode {i} saved\n\n\n")
+        print(f"Episode {i} saved")
 
     dataset.push_to_hub()
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--env', type=str, default="gym_robomimic/three-piece-assembly-d1-v0")
+    parser.add_argument('--hdf5_path', type=str, default="outputs/datasets/mimicgen/core/three_piece_assembly_d1.hdf5")
+    parser.add_argument('--repo_id', type=str, default="iantc104/mimicgen_sim_three_piece_assembly_d1")
+    parser.add_argument('--task', type=str, default="assemble the three pieces")
+    parser.add_argument('--fps', type=int, default=20)
+    args = parser.parse_args()
+    main(args)
 
 
 
