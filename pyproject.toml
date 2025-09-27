@@ -1,22 +1,23 @@
-[build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
-
-[project]
+[tool.poetry]
 name = "gym_robomimic"
 version = "0.1.0"
-description = "lerobot style robomimic"
-license = {text = "MIT"}
+description = "gym env for robomimic"
+authors = ["Your Name <you@example.com>"]
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = [
-    "gymnasium",
-    "robomimic@git+https://github.com/ian-chuang/robomimic.git",
-    "robosuite@git+https://github.com/ian-chuang/robosuite.git"
+packages = [
+    { include = "gym_robomimic" }
 ]
 
+[tool.poetry.dependencies]
+python = ">=3.10"
+gymnasium = ">=0.29.1"
+mujoco = ">=3.3.0"
+egl_probe = { git = "https://github.com/ian-chuang/egl_probe.git", rev = "4863b65" }
+mimicgen = { git = "https://github.com/ian-chuang/mimicgen.git", rev = "e563f13" }
+robomimic = { git = "https://github.com/ARISE-Initiative/robomimic.git", rev = "d24dad1" }
+robosuite = { git = "https://github.com/ARISE-Initiative/robosuite.git", rev = "c848ca8" }
+robosuite_task_zoo = { git = "https://github.com/ian-chuang/robosuite-task-zoo.git", rev = "6605b5b" }
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["gym_robomimic*"]
-
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

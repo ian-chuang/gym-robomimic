@@ -2,7 +2,14 @@
 lerobot style gym env for robomimic
 
 ```bash
-conda install cmake # this might be optional?
-pip install git+https://github.com/ian-chuang/egl_probe.git # this seems better soln than above
+conda install cmake
 pip install git+https://github.com/ian-chuang/gym-robomimic.git
+pip install git+https://github.com/huggingface/lerobot.git@e3b572992e2d66d44e0e6e9f02fdf40d6f484866
+conda install ffmpeg=7.1.1 -c conda-forge
+```
+
+```bash
+cd scripts
+python download_mimicgen_datasets.py --dataset_type core --tasks all --download_dir outputs/datasets/mimicgen --dry_run
+python download_mimicgen_datasets.py --dataset_type core --tasks three_piece_assembly_d1 --download_dir outputs/datasets/mimicgen
 ```

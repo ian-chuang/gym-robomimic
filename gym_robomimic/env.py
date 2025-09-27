@@ -13,14 +13,14 @@ class RoboMimicEnv(gym.Env):
     def __init__(
         self, 
         env_meta,
-        lite_physics=False,
-        input_type: str="delta",
+        # lite_physics=False,
+        # input_type: str="delta",
         shift_wrist_camera: bool=True,
     ):
         super().__init__()
         self.shift_wrist_camera = shift_wrist_camera
         self.n_robots = len(env_meta["env_kwargs"]["robots"])
-        env_meta["env_kwargs"]["lite_physics"] = lite_physics
+        # env_meta["env_kwargs"]["lite_physics"] = lite_physics
         self.env = robosuite.make(env_meta["env_name"], **env_meta["env_kwargs"])
 
         # action space
@@ -65,17 +65,17 @@ class RoboMimicEnv(gym.Env):
             )
         self.observation_space = spaces.Dict(self.observation_space_dict)
 
-        self._fill_in_osc_controllers()
-        self.set_input_type(input_type)
+        # self._fill_in_osc_controllers()
+        # self.set_input_type(input_type)
         if self.shift_wrist_camera:
             self.move_wrist_cameras()
 
-    def _fill_in_osc_controllers(self):
-        self.osc_controllers = []
-        for robot in self.env.robots:
-            for k, v in robot.composite_controller.part_controllers.items():
-                if isinstance(v, robosuite.controllers.parts.arm.osc.OperationalSpaceController):
-                    self.osc_controllers.append(v)
+    # def _fill_in_osc_controllers(self):
+    #     self.osc_controllers = []
+    #     for robot in self.env.robots:
+    #         for k, v in robot.composite_controller.part_controllers.items():
+    #             if isinstance(v, robosuite.controllers.parts.arm.osc.OperationalSpaceController):
+    #                 self.osc_controllers.append(v)
 
     def filter_robosuite_obs(self, obs):
         """
@@ -103,20 +103,20 @@ class RoboMimicEnv(gym.Env):
     #         new_action.append(robot_action[9]) # gripper
     #     return np.array(new_action)
     
-    def set_input_type(self, input_type):
-        assert input_type in ["delta", "absolute"]
-        for controller in self.osc_controllers:
-            controller.input_type = input_type
+    # def set_input_type(self, input_type):
+    #     assert input_type in ["delta", "absolute"]
+    #     for controller in self.osc_controllers:
+    #         controller.input_type = input_type
 
-        print(f"Set input type to {input_type}")
+    #     print(f"Set input type to {input_type}")
 
-    def get_absolute_action(self, action):
-        absolute_action = []
-        for i, controller in enumerate(self.osc_controllers):
-            absolute_action.extend(controller.goal_pos)
-            absolute_action.extend(R.from_matrix(controller.goal_ori).as_rotvec())
-            absolute_action.extend([action[i*7+6]])
-        return np.array(absolute_action)
+    # def get_absolute_action(self, action):
+    #     absolute_action = []
+    #     for i, controller in enumerate(self.osc_controllers):
+    #         absolute_action.extend(controller.goal_pos)
+    #         absolute_action.extend(R.from_matrix(controller.goal_ori).as_rotvec())
+    #         absolute_action.extend([action[i*7+6]])
+    #     return np.array(absolute_action)
 
     def step(self, action):
         observation, reward, done, _ = self.env.step(action)
@@ -125,7 +125,7 @@ class RoboMimicEnv(gym.Env):
         truncated = done
         info = {
             "is_success": terminated,
-            "absolute_action": self.get_absolute_action(action),
+            # "absolute_action": self.get_absolute_action(action),
         }
 
         return self.filter_robosuite_obs(observation), reward, terminated, truncated, info
@@ -154,13 +154,13 @@ class RoboMimicEnv(gym.Env):
                 if "states" is in @state)
         """
         if "model" in state:
-            if state.get("ep_meta", None) is not None:
-                # set relevant episode information
-                ep_meta = json.loads(state["ep_meta"])
-            else:
-                ep_meta = {}
+            # if state.get("ep_meta", None) is not None:
+            #     # set relevant episode information
+            #     ep_meta = json.loads(state["ep_meta"])
+            # else:
+            #     ep_meta = {}
 
-            self.env.set_ep_meta(ep_meta)
+            # self.env.set_ep_meta(ep_meta)
             # this reset is necessary.
             # while the call to env.reset_from_xml_string does call reset,
             # that is only a "soft" reset that doesn't actually reload the model.
@@ -185,7 +185,7 @@ class RoboMimicEnv(gym.Env):
         if "goal" in state:
             self.set_goal(**state["goal"])
 
-        self._fill_in_osc_controllers()
+        # self._fill_in_osc_controllers()
 
         if self.shift_wrist_camera:
             self.move_wrist_cameras()
