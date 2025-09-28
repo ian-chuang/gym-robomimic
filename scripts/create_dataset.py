@@ -16,7 +16,7 @@ def main(args):
     resume = False
     dataset_path = f'outputs/lerobot/{repo_id}'
     if os.path.exists(dataset_path):
-        c = input("dataset directory already exists. You can either resume (r) or delete it (d) or cancel (any other key): ")
+        c = input("dataset directory already exists. You can either resume (r) or delete it (d) or cancel (any other key). WARNING: resuming might have issues? ")
         if c == "d":
             os.system(f"rm -rf {dataset_path}")
         elif c == "r":
@@ -57,8 +57,18 @@ def main(args):
         )
         dataset.start_image_writer(num_threads=4 * 2)
 
-    while dataset.num_episodes < 2:
-        i = dataset.num_episodes
+
+    progress_file = os.path.join(dataset_path, "progress.txt")
+    success_index_file = os.path.join(dataset_path, "success.txt")
+    failure_index_file = os.path.join(dataset_path, "failure.txt")
+    # load progress if resuming
+    start_index = 0
+    if resume and os.path.exists(progress_file):
+        with open(progress_file, "r") as fprog:
+            start_index = int(fprog.read().strip())
+        print(f"Resuming from episode index {start_index}")
+
+    for i in range(start_index, num_episodes):
         print(f"Processing episode {i}")
         demo_key = demos[i]
         init_state = f["data/{}/states".format(demo_key)][0]
@@ -74,17 +84,32 @@ def main(args):
                 "observation.state": obs['agent_pos'].astype(np.float32),
                 "observation.environment_state": obs['environment_state'].astype(np.float32),
                 **{f"observation.images.{k}": v for k,v in obs['pixels'].items()},
+                'task': task,
             }
-            dataset.add_frame(frame, task=task)
+            dataset.add_frame(frame)
             success = success or is_success
 
         if not success:
             print(f"Episode {i} did not succeed")
+            dataset._wait_image_writer()
             dataset.clear_episode_buffer()
-            continue
 
-        dataset.save_episode()
-        print(f"Episode {i} saved")
+            # append to file of failed indexes
+            with open(failure_index_file, "a") as file:
+                file.write(f"{i}\n")
+        else:
+            dataset.save_episode()
+            print(f"Episode {i} saved")
+
+            # append to file of successful indexes
+            with open(success_index_file, "a") as file:
+                file.write(f"{i}\n")
+
+        # update progress after processing (success or fail)
+        with open(progress_file, "w") as fprog:
+            fprog.write(str(i + 1))
+
+    env.close()
 
     dataset.push_to_hub()
 
@@ -97,6 +122,11 @@ if __name__ == '__main__':
     parser.add_argument('--repo_id', type=str, default="iantc104/mimicgen_sim_three_piece_assembly_d1")
     parser.add_argument('--task', type=str, default="assemble the three pieces")
     parser.add_argument('--fps', type=int, default=20)
+    # parser.add_argument('--env', type=str, default="gym_robomimic/hammer-cleanup-d0-v0")
+    # parser.add_argument('--hdf5_path', type=str, default="outputs/datasets/mimicgen/core/hammer_cleanup_d0.hdf5")
+    # parser.add_argument('--repo_id', type=str, default="iantc104/mimicgen_sim_hammer_cleanup_d0")
+    # parser.add_argument('--task', type=str, default="clean up the hammer")
+    # parser.add_argument('--fps', type=int, default=20)
     args = parser.parse_args()
     main(args)
 
