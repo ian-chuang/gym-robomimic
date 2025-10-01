@@ -11,6 +11,7 @@ def main(args):
     repo_id = args.repo_id
     task = args.task
     fps = args.fps
+    max_episodes = args.max_episodes
 
     # check if dataset directory exists and ask to delete or resume
     resume = False
@@ -109,24 +110,65 @@ def main(args):
         with open(progress_file, "w") as fprog:
             fprog.write(str(i + 1))
 
+        if dataset.num_episodes >= max_episodes:
+            print(f"Reached max episodes of {max_episodes}, stopping.")
+            break
+
     env.close()
 
     dataset.push_to_hub()
 
 
 if __name__ == '__main__':
+    """
+    python create_dataset.py \
+        --env gym_robomimic/mug-cleanup-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/mug_cleanup_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_mug_cleanup_d0 \
+        --task "mug cleanup" \
+        --max_episodes 100 \
+        --fps 20
+
+    python create_dataset.py \
+        --env gym_robomimic/coffee-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/coffee_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_coffee_d0 \
+        --task "coffee" \
+        --max_episodes 100 \
+        --fps 20
+
+    python create_dataset.py \
+        --env gym_robomimic/kitchen-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/kitchen_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_kitchen_d0 \
+        --task "kitchen" \
+        --max_episodes 100 \
+        --fps 20
+
+    python create_dataset.py \
+        --env gym_robomimic/threading-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/threading_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_threading_d0 \
+        --task "threading" \
+        --max_episodes 100 \
+        --fps 20
+
+    python create_dataset.py \
+        --env gym_robomimic/coffee-preparation-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/coffee_preparation_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_coffee_preparation_d0 \
+        --task "coffee preparation" \
+        --max_episodes 100 \
+        --fps 20
+    """
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--env', type=str, default="gym_robomimic/three-piece-assembly-d1-v0")
-    parser.add_argument('--hdf5_path', type=str, default="outputs/datasets/mimicgen/core/three_piece_assembly_d1.hdf5")
-    parser.add_argument('--repo_id', type=str, default="iantc104/mimicgen_sim_three_piece_assembly_d1")
-    parser.add_argument('--task', type=str, default="assemble the three pieces")
+    parser.add_argument('--env', type=str, default="gym_robomimic/mug-cleanup-d0-v0")
+    parser.add_argument('--hdf5_path', type=str, default="outputs/datasets/mimicgen/core/mug_cleanup_d0.hdf5")
+    parser.add_argument('--repo_id', type=str, default="iantc104/mimicgen_sim_mug_cleanup_d0")
+    parser.add_argument('--task', type=str, default="mug cleanup")
+    parser.add_argument('--max_episodes', type=int, default=100)
     parser.add_argument('--fps', type=int, default=20)
-    # parser.add_argument('--env', type=str, default="gym_robomimic/hammer-cleanup-d0-v0")
-    # parser.add_argument('--hdf5_path', type=str, default="outputs/datasets/mimicgen/core/hammer_cleanup_d0.hdf5")
-    # parser.add_argument('--repo_id', type=str, default="iantc104/mimicgen_sim_hammer_cleanup_d0")
-    # parser.add_argument('--task', type=str, default="clean up the hammer")
-    # parser.add_argument('--fps', type=int, default=20)
     args = parser.parse_args()
     main(args)
 

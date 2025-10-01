@@ -6,8 +6,11 @@ import mimicgen
 META_FOLDER = Path(__file__).resolve().parent / "meta"
 
 env_to_meta = {
-    "hammer-cleanup-d0-v0": "hammer_cleanup_d0.json",
-    "three-piece-assembly-d1-v0": "three_piece_assembly_d1.json",
+    "coffee-d0-v0": "coffee_d0.json",
+    "kitchen-d0-v0": "kitchen_d0.json",
+    "mug-cleanup-d0-v0": "mug_cleanup_d0.json",
+    "threading-d0-v0": "threading_d0.json",
+    "coffee-preparation-d0-v0": "coffee_preparation_d0.json",
 }
 
 for env_id, meta_file in env_to_meta.items():

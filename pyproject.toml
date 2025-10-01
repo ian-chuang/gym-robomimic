@@ -16,8 +16,8 @@ cmake = ">=4.1.0"
 egl_probe = { git = "https://github.com/ian-chuang/egl_probe.git", rev = "4863b65" }
 mimicgen = { git = "https://github.com/ian-chuang/mimicgen.git", rev = "e563f13" }
 robomimic = { git = "https://github.com/ARISE-Initiative/robomimic.git", rev = "d24dad1" }
-robosuite = { git = "https://github.com/ARISE-Initiative/robosuite.git", rev = "c848ca8" }
-robosuite_task_zoo = { git = "https://github.com/ian-chuang/robosuite-task-zoo.git", rev = "6605b5b" }
+robosuite = { git = "https://github.com/ARISE-Initiative/robosuite.git", rev = "b9d8d3d" }
+robosuite_task_zoo = { git = "https://github.com/ian-chuang/robosuite-task-zoo.git", rev = "299f256" }
 
 [build-system]
 requires = ["poetry-core"]

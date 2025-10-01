@@ -120,6 +120,67 @@ def main(args):
 
 
 if __name__ == '__main__':
+    """
+    python create_noisy_dataset.py \
+        --env gym_robomimic/mug-cleanup-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/mug_cleanup_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_mug_cleanup_d0_noisy \
+        --ref_repo_id iantc104/mimicgen_sim_mug_cleanup_d0 \
+        --max_noise_scale 1.0 \
+        --reset_prob 0.1 \
+        --min_episode_length 50 \
+        --num_episodes 1000 \
+        --task "mug cleanup" \
+        --fps 20
+
+    python create_noisy_dataset.py \
+        --env gym_robomimic/coffee-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/coffee_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_coffee_d0_noisy \
+        --ref_repo_id iantc104/mimicgen_sim_coffee_d0 \
+        --max_noise_scale 1.0 \
+        --reset_prob 0.1 \
+        --min_episode_length 50 \
+        --num_episodes 1000 \
+        --task "coffee" \
+        --fps 20
+
+    python create_noisy_dataset.py \
+        --env gym_robomimic/kitchen-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/kitchen_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_kitchen_d0_noisy \
+        --ref_repo_id iantc104/mimicgen_sim_kitchen_d0 \
+        --max_noise_scale 1.0 \
+        --reset_prob 0.1 \
+        --min_episode_length 50 \
+        --num_episodes 1000 \
+        --task "kitchen" \
+        --fps 20
+
+    python create_noisy_dataset.py \
+        --env gym_robomimic/threading-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/threading_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_threading_d0_noisy \
+        --ref_repo_id iantc104/mimicgen_sim_threading_d0 \
+        --max_noise_scale 1.0 \
+        --reset_prob 0.1 \
+        --min_episode_length 50 \
+        --num_episodes 1000 \
+        --task "threading" \
+        --fps 20
+
+    python create_noisy_dataset.py \
+        --env gym_robomimic/coffee-preparation-d0-v0 \
+        --hdf5_path outputs/datasets/mimicgen/core/coffee_preparation_d0.hdf5 \
+        --repo_id iantc104/mimicgen_sim_coffee_preparation_d0_noisy \
+        --ref_repo_id iantc104/mimicgen_sim_coffee_preparation_d0 \
+        --max_noise_scale 1.0 \
+        --reset_prob 0.1 \
+        --min_episode_length 50 \
+        --num_episodes 1000 \
+        --task "coffee preparation" \
+        --fps 20
+    """
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--env', type=str, default="gym_robomimic/three-piece-assembly-d1-v0")
